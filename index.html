@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Academy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button type="button" class="brand" id="goHome">Robot Academy</button>
+  <span class="chip" id="budget" title="Budget cumulé : kit acheté + pièces de remplacement">Budget : 0,00 €</span>
+  <span class="chip warn" id="hsChip" hidden></span>
+  <nav class="topnav">
+    <button type="button" id="btnGlossaire">Glossaire</button>
+    <button type="button" id="btnJournal">Journal d'atelier</button>
+    <button type="button" id="btnNew">Nouvelle partie</button>
+  </nav>
+</header>
+<p class="banner" id="noSave" hidden>Sauvegarde indisponible dans ce navigateur : la progression sera perdue à la fermeture.</p>
+<main id="app"><p>Chargement…</p></main>
+<aside id="journal" class="journal" hidden>
+  <div class="journal-head"><strong>Journal d'atelier</strong> <button type="button" id="closeJournal">Fermer</button></div>
+  <ol id="journalList"></ol>
+</aside>
+<div id="overlay" class="overlay" hidden></div>
+<noscript><p class="banner">JavaScript est désactivé : Robot Academy en a besoin.</p></noscript>
+<script src="core.js"></script>
+</body>
+</html>
