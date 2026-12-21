@@ -227,6 +227,7 @@ input[type="number"] { width: 5em; font: inherit; }
 .a3d-steps li.cur { color: var(--ink); font-weight: 600; }
 .a3d-steps li.cur .small { font-weight: 400; }
 .a3d-steps li.done { color: var(--ok); }
+.a3d-mode { display: flex; gap: .3em; margin-bottom: .3em; }
 
 @media (max-width: 760px) {
   .a3d-wrap { display: block; }

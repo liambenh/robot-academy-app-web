@@ -16,7 +16,8 @@
       { m: 'b', s: [4.2, 2.2, 2.2], p: [-1.15, 1.1, 0], c: '#f2c200' },
       { m: 'c', s: [2.2, 2.3, 2.2], p: [2.1, 1.1, 0], r: 'x', c: '#d9d9d9' },
       { m: 'c', s: [0.6, 1.2, 0.6], p: [3.85, 1.1, 0], r: 'x', c: '#ffffff' },
-      { m: 'b', s: [0.3, 0.6, 0.8], p: [-3.4, 1.6, 0], c: '#c08a00' }] },
+      { m: 'b', s: [0.3, 0.6, 0.4], p: [-3.4, 1.9, -0.6], c: '#c08a00' },
+      { m: 'b', s: [0.3, 0.6, 0.4], p: [-3.4, 1.9, 0.6], c: '#c08a00' }] },
     roue: { nom: 'Roue', p: [
       { m: 'c', s: [6.6, 2.6, 6.6], p: [0, 3.3, 0], r: 'x', c: '#222222' },
       { m: 'c', s: [3.4, 2.7, 3.4], p: [0, 3.3, 0], r: 'x', c: '#f2c200' }] },
@@ -30,9 +31,11 @@
       { m: 'b', s: [0.4, 0.4, 2], p: [1, 1.8, -1.6], c: '#111111' }] },
     l298n: { nom: 'Module L298N', p: [
       { m: 'b', s: [4.3, 0.2, 4.3], p: [0, 0.1, 0], c: '#b91c1c' },
-      { m: 'b', s: [2.3, 2, 1.6], p: [0, 1.2, -0.6], c: '#202020' },
-      { m: 'b', s: [0.9, 1, 3], p: [-1.6, 0.7, 0.3], c: '#2563eb' },
-      { m: 'b', s: [0.9, 1, 3], p: [1.6, 0.7, 0.3], c: '#2563eb' }] },
+      { m: 'b', s: [2.3, 2, 1.6], p: [0, 1.2, -1.0], c: '#202020' },
+      { m: 'b', s: [0.7, 1, 2], p: [-1.75, 0.7, -0.1], c: '#2563eb' },
+      { m: 'b', s: [0.7, 1, 2], p: [1.75, 0.7, -0.1], c: '#2563eb' },
+      { m: 'b', s: [2.2, 1, 0.7], p: [-0.9, 0.7, 1.75], c: '#2563eb' },
+      { m: 'b', s: [1.8, 0.5, 0.3], p: [1.1, 0.45, 1.85], c: '#111111' }] },
     esp32: { nom: 'Carte ESP32 DevKit', p: [
       { m: 'b', s: [5.2, 0.15, 2.8], p: [0, 0.6, 0], c: '#1f2937' },
       { m: 'b', s: [5, 0.5, 0.3], p: [0, 0.25, -1.2], c: '#111111' },
@@ -43,17 +46,36 @@
       { m: 'b', s: [4.5, 0.3, 1.5], p: [0, 0.15, 0], c: '#6b7280' },
       { m: 'b', s: [4.5, 2, 0.15], p: [0, 1.3, -0.6], c: '#1d4ed8' },
       { m: 'c', s: [1.6, 1.2, 1.6], p: [-1.3, 1.3, 0.1], r: 'z', c: '#d1d5db' },
-      { m: 'c', s: [1.6, 1.2, 1.6], p: [1.3, 1.3, 0.1], r: 'z', c: '#d1d5db' }] },
+      { m: 'c', s: [1.6, 1.2, 1.6], p: [1.3, 1.3, 0.1], r: 'z', c: '#d1d5db' },
+      { m: 'b', s: [1.2, 0.3, 0.2], p: [0, 0.45, -0.8], c: '#111111' }] },
     inter: { nom: 'Interrupteur', p: [
       { m: 'b', s: [1.9, 1.3, 1.3], p: [0, 0.65, 0], c: '#1f1f1f' },
-      { m: 'c', s: [0.4, 0.9, 0.4], p: [0.3, 1.6, 0], c: '#e5e7eb' }] }
+      { m: 'c', s: [0.4, 0.9, 0.4], p: [0.3, 1.6, 0], c: '#e5e7eb' }] },
+    r1k: { nom: 'Résistance 1 kΩ (marron-noir-rouge)', p: resistor(['#7a4a1e', '#111111', '#d0201b']) },
+    r2k: { nom: 'Résistance 2 kΩ (rouge-noir-rouge)', p: resistor(['#d0201b', '#111111', '#d0201b']) },
+    r220: { nom: 'Résistance 220 Ω (rouge-rouge-marron)', p: resistor(['#d0201b', '#d0201b', '#7a4a1e']) },
+    led: { nom: 'LED rouge', p: [
+      { m: 'b', s: [0.06, 0.5, 0.06], p: [-0.13, 0.25, 0], c: '#bbbbbb' },
+      { m: 'b', s: [0.06, 0.4, 0.06], p: [0.13, 0.2, 0], c: '#bbbbbb' },
+      { m: 'c', s: [0.5, 0.5, 0.5], p: [0, 0.75, 0], c: '#ef4444' },
+      { m: 'c', s: [0.42, 0.12, 0.42], p: [0, 1.05, 0], c: '#f87171' }] },
+    buzzer: { nom: 'Buzzer actif', p: [
+      { m: 'b', s: [1.6, 0.1, 1.8], p: [0, 0.05, 0.1], c: '#166534' },
+      { m: 'c', s: [1.2, 0.9, 1.2], p: [0, 0.55, -0.1], c: '#111111' },
+      { m: 'b', s: [0.15, 0.03, 0.15], p: [-0.3, 1.01, -0.1], c: '#dc2626' }] }
   };
+  function resistor(bands) { // corps beige, 3 anneaux de couleur, anneau or (tolérance), deux pattes
+    return [{ m: 'c', s: [0.08, 1.4, 0.08], p: [0, 0.15, 0], r: 'x', c: '#bbbbbb' }, { m: 'c', s: [0.28, 0.65, 0.28], p: [0, 0.15, 0], r: 'x', c: '#e8d3a5' }]
+      .concat(bands.map(function (c, i) { return { m: 'c', s: [0.3, 0.07, 0.3], p: [-0.2 + i * 0.13, 0.15, 0], r: 'x', c: c }; }))
+      .concat([{ m: 'c', s: [0.3, 0.07, 0.3], p: [0.22, 0.15, 0], r: 'x', c: '#c9a227' }]);
+  }
 
   /* Pièces sur le bureau au départ (à droite du tapis), avec leur rotation de départ. */
   var START = [
     ['support', 'support', 14, -20, 0], ['chassis', 'chassis', 30, -18, 90], ['moteur1', 'moteur', 14, -4, 90], ['moteur2', 'moteur', 22, -4, 270],
     ['roue1', 'roue', 32, 2, 90], ['roue2', 'roue', 42, 2, 90], ['folle', 'folle', 48, -10, 0], ['coupleur', 'coupleur', 16, 12, 0],
-    ['l298n', 'l298n', 26, 14, 0], ['esp32', 'esp32', 36, 16, 90], ['hcsr04', 'hcsr04', 46, 18, 180], ['inter', 'inter', 50, -22, 0]
+    ['l298n', 'l298n', 26, 14, 0], ['esp32', 'esp32', 36, 16, 90], ['hcsr04', 'hcsr04', 46, 18, 180], ['inter', 'inter', 50, -22, 0],
+    ['r1k', 'r1k', 14, 27, 90], ['r2k', 'r2k', 20, 27, 90], ['r220', 'r220', 26, 27, 90], ['led', 'led', 34, 27, 0], ['buzzer', 'buzzer', 42, 27, 0]
   ];
 
   /* Emplacements, dans l'ordre des instructions. yaws : rotations acceptées (degrés). needs : emplacements à remplir avant. */
@@ -81,8 +103,36 @@
     { id: 'hcsr04', kind: 'hcsr04', p: [0, 2.2, 5.4], yaws: [0], needs: ['chassis'],
       t: 'Fixe le capteur HC-SR04 tout à l\'avant, les deux « yeux » tournés vers l\'avant.', d: 'Rien ne doit dépasser devant les yeux : une roue ou un fil devant le capteur donne de fausses distances.', bad: 'Les deux « yeux » du capteur doivent regarder vers l\'avant (côté de l\'encoche claire et de la roue folle). Tourne-le.' },
     { id: 'inter', kind: 'inter', p: [7.5, 2.2, 3.5], yaws: [0, 90, 180, 270], needs: ['chassis'],
-      t: 'Pose l\'interrupteur à l\'avant droit, facile à atteindre.', d: 'Tu dois pouvoir couper le robot vite, même quand il roule.' }
+      t: 'Pose l\'interrupteur à l\'avant droit, facile à atteindre.', d: 'Tu dois pouvoir couper le robot vite, même quand il roule.' },
+    { id: 'r1k', kind: 'r1k', p: [-8.2, 2.2, 0.8], yaws: [0, 180], needs: ['chassis'],
+      t: 'Pose la résistance de 1 kΩ (marron-noir-rouge) à l\'avant gauche, dans la longueur.', d: 'Avec la 2 kΩ, elle forme le {{pont diviseur}} qui protège l\'ESP32 du signal ECHO à 5 V. Lis bien les anneaux : 2 kΩ et 1 kΩ se ressemblent.', bad: 'Pose la résistance dans la longueur (gauche-droite).' },
+    { id: 'r2k', kind: 'r2k', p: [-8.2, 2.2, 2], yaws: [0, 180], needs: ['chassis'],
+      t: 'Pose la résistance de 2 kΩ (rouge-noir-rouge) juste devant la première.', d: 'Une résistance n\'a pas de sens : les deux pattes sont équivalentes.', bad: 'Pose la résistance dans la longueur (gauche-droite).' },
+    { id: 'r220', kind: 'r220', p: [-8.2, 2.2, 3.2], yaws: [0, 180], needs: ['chassis'],
+      t: 'Pose la résistance de 220 Ω (rouge-rouge-marron) devant les deux autres.', d: 'Elle limite le courant de la LED. Sans elle, la LED et la broche de l\'ESP32 souffrent.', bad: 'Pose la résistance dans la longueur (gauche-droite).' },
+    { id: 'led', kind: 'led', p: [-6, 2.2, 5.6], yaws: [0, 180], needs: ['chassis'],
+      t: 'Plante la LED à l\'avant gauche.', d: 'La patte la plus longue est l\'{{anode}} (+), la plus courte la {{cathode}} (−). Au câblage, survole les deux bornes pour les reconnaître.' },
+    { id: 'buzzer', kind: 'buzzer', p: [-5.6, 2.2, 3], yaws: [0, 90, 180, 270], needs: ['chassis'],
+      t: 'Pose le buzzer actif à côté de l\'ESP32.', d: 'Le point rouge sur le dessus marque la patte +.' }
   ];
+
+  /* Bornes de câblage : nom (celui de core.js) → [emplacement de la pièce, position sur la pièce]. */
+  var TPOS = {
+    'P6': ['coupleur', [-1, 1.8, -2.6]], 'P0': ['coupleur', [1, 1.8, -2.6]], 'SW1': ['inter', [-0.6, 1.35, 0.4]], 'SW2': ['inter', [0.6, 1.35, 0.4]],
+    'L:12V': ['l298n', [-1.65, 1.25, 1.75]], 'L:GND': ['l298n', [-0.9, 1.25, 1.75]], 'L:5V': ['l298n', [-0.15, 1.25, 1.75]],
+    'L:OUT1': ['l298n', [-1.75, 1.25, -0.6]], 'L:OUT2': ['l298n', [-1.75, 1.25, 0.4]], 'L:OUT3': ['l298n', [1.75, 1.25, -0.6]], 'L:OUT4': ['l298n', [1.75, 1.25, 0.4]],
+    'MG:1': ['mG', [-3.4, 2.25, -0.6]], 'MG:2': ['mG', [-3.4, 2.25, 0.6]], 'MD:1': ['mD', [-3.4, 2.25, -0.6]], 'MD:2': ['mD', [-3.4, 2.25, 0.6]],
+    'H:VCC': ['hcsr04', [-0.45, 0.65, -0.85]], 'H:TRIG': ['hcsr04', [-0.15, 0.65, -0.85]], 'H:ECHO': ['hcsr04', [0.15, 0.65, -0.85]], 'H:GND': ['hcsr04', [0.45, 0.65, -0.85]],
+    'R1:1': ['r1k', [-0.68, 0.15, 0]], 'R1:2': ['r1k', [0.68, 0.15, 0]], 'R2:1': ['r2k', [-0.68, 0.15, 0]], 'R2:2': ['r2k', [0.68, 0.15, 0]],
+    'R3:1': ['r220', [-0.68, 0.15, 0]], 'R3:2': ['r220', [0.68, 0.15, 0]], 'D:A': ['led', [-0.13, 0.05, 0]], 'D:K': ['led', [0.13, 0.05, 0]],
+    'B:+': ['buzzer', [-0.3, 0.15, 0.75]], 'B:-': ['buzzer', [0.3, 0.15, 0.75]]
+  };
+  ['L:ENA', 'L:IN1', 'L:IN2', 'L:IN3', 'L:IN4', 'L:ENB'].forEach(function (t, i) { TPOS[t] = ['l298n', [0.35 + i * 0.3, 0.75, 1.85]]; });
+  if (typeof RA !== 'undefined' && RA.ESP32_PINS) {
+    RA.ESP32_PINS.gauche.forEach(function (n, i) { TPOS['E:' + n] = ['esp32', [-2.1 + i * 0.3, 0.72, -1.2]]; });
+    RA.ESP32_PINS.droite.forEach(function (n, i) { TPOS[n === 'GND' ? 'E:GND2' : 'E:' + n] = ['esp32', [-2.1 + i * 0.3, 0.72, 1.2]]; });
+  }
+  var BLOCS = ['puissance', 'logique', 'capteurs'];
 
   /* ============================ MATHS 3D (matrices 4×4, colonnes) ============================ */
 
@@ -163,16 +213,20 @@
     var st = store();
     if (!st.parts) st.parts = freshParts();
     var P = st.parts;
+    START.forEach(function (s) { if (!P[s[0]]) P[s[0]] = { kind: s[1], x: s[2], y: 0, z: s[3], yaw: s[4], slot: null }; }); // anciennes sauvegardes
+    if (!st.wires) { st.wires = []; st.next = 1; st.jumpers = { ENA: true, ENB: true, V5: true }; }
+    var mode = 'montage';
 
     app.innerHTML = '<section class="a3d"><p class="crumb"><button type="button" class="link" data-home>← Accueil</button></p>' +
-      '<h1>Atelier 3D · montage du châssis</h1><p class="small">Mode libre : il ne compte pas pour la progression des phases. Glisse une pièce pour la prendre et la poser. ' +
+      '<h1>Atelier 3D · montage et câblage</h1><p class="small">Mode libre : il ne compte pas pour la progression des phases. Glisse une pièce pour la prendre et la poser. ' +
       'Pour la tourner de 90° : touche <strong>R</strong> pendant que tu la tiens, ou double-clic (double-tap) dessus. Glisse sur le fond pour tourner autour du bureau, molette ou boutons +/− pour zoomer.</p>' +
       '<div class="a3d-wrap"><div class="a3d-view"><canvas id="a3dCv" aria-label="Bureau en 3D avec les pièces du robot"></canvas><div class="a3d-tip" id="a3dTip" hidden></div>' +
-      '<div class="a3d-cam"><button type="button" class="btn small ghost" data-v="iso">Vue 3/4</button><button type="button" class="btn small ghost" data-v="top">Dessus</button><button type="button" class="btn small ghost" data-v="front">Face</button>' +
+      '<div class="a3d-cam"><button type="button" class="btn small ghost" data-v="iso">Vue 3/4</button><button type="button" class="btn small ghost" data-v="top">Dessus</button><button type="button" class="btn small ghost" data-v="front">Face</button><button type="button" class="btn small ghost" data-v="robot">Robot de près</button>' +
       '<button type="button" class="btn small ghost" data-z="-1">+</button><button type="button" class="btn small ghost" data-z="1">−</button><button type="button" class="btn small ghost" id="a3dReset">Tout remettre sur le bureau</button></div></div>' +
-      '<aside class="a3d-steps"><h2>Instructions</h2><ol id="a3dList"></ol><div id="a3dMsg" aria-live="polite"></div></aside></div></section>';
+      '<aside class="a3d-steps"><div class="a3d-mode"><button type="button" class="btn small" data-mode="montage">1. Montage</button><button type="button" class="btn small ghost" data-mode="fil">2. Câblage</button></div>' +
+      '<h2 id="a3dH">Instructions</h2><ol id="a3dList"></ol><div id="a3dFil" hidden></div><div id="a3dMsg" aria-live="polite"></div></aside></div></section>';
 
-    var cv = document.getElementById('a3dCv'), tip = document.getElementById('a3dTip'), list = document.getElementById('a3dList'), msgEl = document.getElementById('a3dMsg');
+    var cv = document.getElementById('a3dCv'), tip = document.getElementById('a3dTip'), list = document.getElementById('a3dList'), msgEl = document.getElementById('a3dMsg'), filEl = document.getElementById('a3dFil');
     var gl = cv.getContext('webgl', { antialias: true }) || cv.getContext('experimental-webgl');
     if (!gl) { cv.parentNode.innerHTML = '<p class="bad-msg">Ton navigateur ne propose pas WebGL : l\'atelier 3D ne peut pas s\'afficher. Les 9 phases restent utilisables.</p>'; return; }
 
@@ -216,7 +270,7 @@
 
     /* ---- Caméra ---- */
     var cam = st.cam || { th: 30, ph: 45, d: 100, t: [12, 0, 0] };
-    var VIEWS = { iso: { th: 30, ph: 45, d: 100, t: [12, 0, 0] }, top: { th: 0, ph: 85, d: 80, t: [0, 0, 0] }, front: { th: 0, ph: 12, d: 45, t: [O[0], 3, O[2]] } };
+    var VIEWS = { iso: { th: 30, ph: 45, d: 100, t: [12, 0, 0] }, top: { th: 0, ph: 85, d: 80, t: [0, 0, 0] }, front: { th: 0, ph: 12, d: 45, t: [O[0], 3, O[2]] }, robot: { th: 20, ph: 55, d: 34, t: [O[0], 3, O[2]] } };
     var VP, IVP, W = 0, H = 0;
     function camera() {
       var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
@@ -280,13 +334,22 @@
           prim(M, q, lift > 1 ? [Math.min(1, c[0] * 1.1), Math.min(1, c[1] * 1.1), Math.min(1, c[2] * 1.1), 1] : c);
         });
       });
+      // fils posés, fil en cours, bornes
+      st.wires.forEach(function (w) { var a = tpos(w.a), b = tpos(w.b); if (a && b) wire(a, b, rgba(wireColor(w), 1)); });
+      if (drag && drag.wire) { var a0 = tpos(drag.wire), b0 = hoverT ? tpos(hoverT) : drag.end; if (a0 && b0) wire(a0, b0, [0.95, 0.75, 0.1, 1]); }
+      if (mode === 'fil') Object.keys(TPOS).forEach(function (t) {
+        var q = tpos(t); if (!q) return;
+        var c = t === hoverT || (drag && drag.wire === t) ? [1, 0.85, 0.1, 1] : (nextW && (t === nextW.a || t === nextW.b) ? [0.15, 0.6, 1, 1] : [0.78, 0.7, 0.45, 1]);
+        prim(I, { m: 'b', M: mul(trans(q[0], q[1], q[2]), scal(0.2, 0.2, 0.2)) }, c);
+      });
       // transparents : ombre de la pièce tenue, fantôme de l'instruction en cours ou de l'emplacement visé
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       if (held) {
         var h = P[held], f = footprint(h), top = stackTop(held, h.x, h.z);
         prim(I, { m: 'b', M: mul(trans((f.lo[0] + f.hi[0]) / 2, top + 0.05, (f.lo[2] + f.hi[2]) / 2), scal(f.hi[0] - f.lo[0], 0.05, f.hi[2] - f.lo[2])) }, [0, 0, 0, 0.25]);
       }
-      var g = near || curStep();
+      if (mode === 'fil' && nextW) { var na = tpos(nextW.a), nb = tpos(nextW.b); if (na && nb) wire(na, nb, [0.15, 0.6, 1, 0.35]); } // fil suivant, en fantôme
+      var g = mode === 'montage' ? (near || curStep()) : null;
       if (g) {
         var kind = g.kind, gp = { kind: kind, x: O[0] + g.p[0], y: g.p[1], z: O[2] + g.p[2], yaw: g.yaws[0] };
         var col = near ? [0.1, 0.75, 0.3, 0.45] : [0.1, 0.55, 0.95, 0.28];
@@ -295,6 +358,95 @@
       gl.depthMask(true); gl.disable(gl.BLEND);
     }
     function redraw() { if (!raf) raf = requestAnimationFrame(draw); }
+
+    /* ---- Câblage : bornes et fils ---- */
+    var hoverT = null, nextW = null;
+    function partIn(sid) { for (var k in P) if (P[k].slot === sid) return P[k]; return null; }
+    function tpos(t) { var e = TPOS[t], p = e && partIn(e[0]); return p ? xf(partM(p), e[1], 1) : null; }
+    function lab(t) { return RA.TERMS[t] ? RA.TERMS[t].label : t; }
+    function wireColor(w) {
+      var ab = w.a + ' ' + w.b;
+      if (/GND|P0|B:-|D:K/.test(ab)) return '#1a1a1a';
+      if (/P6|SW|12V/.test(ab)) return '#d32f2f';
+      if (/5V|VCC|VIN/.test(ab)) return '#f57c00';
+      return ['#fbc02d', '#2e7d32', '#1565c0', '#eeeeee', '#7b1fa2', '#6d4c41'][w.n % 6];
+    }
+    function seg(a, b, col) { // fil = suite de petites boîtes orientées de a vers b
+      var d = sub(b, a), len = Math.sqrt(dot(d, d)); if (len < 1e-4) return;
+      var y = [d[0] / len, d[1] / len, d[2] / len], x = norm(cross(y, Math.abs(y[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), z = cross(x, y), w = 0.16, M = m4();
+      M[0] = x[0] * w; M[1] = x[1] * w; M[2] = x[2] * w; M[4] = d[0]; M[5] = d[1]; M[6] = d[2]; M[8] = z[0] * w; M[9] = z[1] * w; M[10] = z[2] * w;
+      M[12] = (a[0] + b[0]) / 2; M[13] = (a[1] + b[1]) / 2; M[14] = (a[2] + b[2]) / 2;
+      prim(M, { m: 'b', M: m4() }, col);
+    }
+    function wire(a, b, col) { // courbe de Bézier : le fil monte, puis redescend sur la borne
+      var dd = sub(b, a), h = 1 + 0.25 * Math.sqrt(dot(dd, dd)), p1 = [a[0], a[1] + h, a[2]], p2 = [b[0], b[1] + h, b[2]], prev = a;
+      for (var i = 1; i <= 12; i++) {
+        var t = i / 12, u = 1 - t, q = [0, 1, 2].map(function (k) { return u * u * u * a[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * b[k]; });
+        seg(prev, q, col); prev = q;
+      }
+    }
+    function termAt(e) { // borne la plus proche du pointeur à l'écran (rayon 10 px)
+      var r = cv.getBoundingClientRect(), best = null, bd = 10;
+      Object.keys(TPOS).forEach(function (t) {
+        var q = tpos(t); if (!q) return;
+        var v = xf(VP, q, 1); if (v[2] > 1) return;
+        var d = Math.hypot(r.left + (v[0] + 1) / 2 * r.width - e.clientX, r.top + (1 - v[1]) / 2 * r.height - e.clientY);
+        if (d < bd) { bd = d; best = t; }
+      });
+      return best;
+    }
+    function wiresOn(sid) { return st.wires.filter(function (w) { return (TPOS[w.a] && TPOS[w.a][0] === sid) || (TPOS[w.b] && TPOS[w.b][0] === sid); }); }
+    function addWire(a, b) {
+      if (st.wires.some(function (w) { return (w.a === a && w.b === b) || (w.a === b && w.b === a); })) return say('Ce fil existe déjà.', 'hint');
+      st.wires.push({ a: a, b: b, n: st.next++ });
+      RA.log('Atelier 3D : fil n°' + (st.next - 1) + ' posé : ' + lab(a) + ' ↔ ' + lab(b) + '.');
+      msgEl.innerHTML = ''; RA.save(); filPanel();
+    }
+    /* Panneau du câblage : bloc en cours, cavaliers, fils posés, mise sous tension. */
+    function filPanel() {
+      var bi = 0, miss = [];
+      for (; bi < BLOCS.length; bi++) { miss = RA.check(st.wires, BLOCS.slice(0, bi + 1)).filter(function (x) { return x.k === 'manque'; }); if (miss.some(function (x) { return x.w.bloc === BLOCS[bi]; })) break; }
+      var bloc = BLOCS[Math.min(bi, 2)], missing = {}, bad = RA.check(st.wires).filter(function (x) { return x.k === 'faux'; });
+      miss.forEach(function (x) { missing[x.w.id] = true; });
+      var todo = RA.WIRES.filter(function (w) { return w.bloc === bloc; });
+      nextW = bi < BLOCS.length ? todo.filter(function (w) { return missing[w.id]; })[0] || null : null;
+      var J = st.jumpers;
+      filEl.innerHTML = '<p class="small">Glisse d\'une borne à une autre pour poser un fil Dupont. Survole une borne pour lire son nom. Les bornes du fil suivant sont en bleu, le fil à poser est dessiné en transparence. Zoome (molette, +) si les broches sont trop serrées.</p>' +
+        (bi < BLOCS.length ? '<h3>Bloc ' + (bi + 1) + ' / 3 : ' + bloc + '</h3><ol>' + todo.map(function (w) {
+          return '<li class="' + (missing[w.id] ? (w === nextW ? 'cur' : '') : 'done') + '">' + (missing[w.id] ? '' : '✓ ') + RA.esc(lab(w.a)) + ' → ' + RA.esc(lab(w.b)) + '</li>';
+        }).join('') + '</ol>' : '<p class="ok-msg">Les 27 fils du schéma sont posés.</p>') +
+        (bloc !== 'puissance' && (J.ENA || J.ENB) ? '<p class="bad-msg">Retire les cavaliers ENA et ENB : l\'ESP32 pilotera ces broches. Laissés en place, ils envoient 5 V sur D32 et D33.</p>' : '') +
+        '<p>Cavaliers du L298N : ' + ['ENA', 'ENB', 'V5'].map(function (k) { return '<button type="button" class="btn small ghost" data-j="' + k + '">' + (k === 'V5' ? '5V-EN' : k) + ' : ' + (J[k] ? 'en place' : 'retiré') + '</button>'; }).join(' ') + '</p>' +
+        (bad.length ? '<div class="bad-msg"><strong>Fils qui ne sont pas sur le schéma :</strong><ul>' + bad.map(function (x) { return '<li>n°' + x.w.n + ' : ' + RA.esc(lab(x.w.a)) + ' ↔ ' + RA.esc(lab(x.w.b)) + '</li>'; }).join('') + '</ul></div>' : '') +
+        '<details><summary>Fils posés (' + st.wires.length + ')</summary><ol class="wires">' + st.wires.map(function (w, i) { return '<li>n°' + w.n + ' : ' + RA.esc(lab(w.a)) + ' ↔ ' + RA.esc(lab(w.b)) + ' <button type="button" class="link" data-rm="' + i + '">retirer</button></li>'; }).join('') + '</ol></details>' +
+        '<p><button type="button" class="btn" id="a3dOn">Mettre sous tension (interrupteur ON)</button></p>';
+      filEl.querySelectorAll('[data-j]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-j'); J[k] = !J[k]; RA.log('Atelier 3D : cavalier ' + k + ' ' + (J[k] ? 'mis' : 'retiré') + '.'); RA.save(); filPanel(); }; });
+      filEl.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { var w = st.wires.splice(+b.getAttribute('data-rm'), 1)[0]; RA.log('Atelier 3D : fil n°' + w.n + ' retiré.'); RA.save(); filPanel(); }; });
+      filEl.querySelector('#a3dOn').onclick = powerOn;
+      redraw();
+    }
+    function powerOn() {
+      var c = RA.freshCircuit(); c.wires = st.wires.slice(); c.jumpers = JSON.parse(JSON.stringify(st.jumpers)); c.sw = true;
+      var Wd = { c: c, faults: [], found: {}, broken: {} }, d = RA.dangers(Wd);
+      if (d.length) {
+        RA.log('Atelier 3D : SURCHAUFFE simulée — ' + d.map(function (x) { return x.cause; }).join(' ; ') + '.', 'danger');
+        return say('<strong>SURCHAUFFE !</strong> ' + d.map(function (x) { return RA.esc(x.cause) + ' : ' + RA.txt(x.d); }).join('<br>') + '<br><em>En vrai, la pièce serait détruite. Ici, mode libre : rien n\'est compté. Interrupteur coupé ; corrige et réessaie.</em>', 'bad-msg');
+      }
+      if (!RA.energized(Wd)) return say('Rien ne s\'allume : les piles ne sont pas reliées au L298N (bloc puissance incomplet).', 'hint');
+      var s = RA.solve(Wd, {}), errs = RA.check(st.wires), ok = !errs.length && !st.jumpers.ENA && !st.jumpers.ENB && st.jumpers.V5;
+      var rep = 'Borne 12V du L298N : ' + RA.fmtV(s.Vl298) + ' · sortie 5V : ' + RA.fmtV(s.reg) + ' · ESP32 : ' + (s.esp ? 'LED rouge allumée' : 'éteinte') + ' · HC-SR04 : ' + (s.hc ? 'alimenté' : 'non alimenté') + '.';
+      RA.log('Atelier 3D : mise sous tension — ' + rep, ok ? 'ok' : 'info');
+      say((ok ? '<strong>Câblage complet et correct.</strong> ' : '<strong>Pas de fumée.</strong> ' + (errs.length ? errs.length + ' fil(s) manquent ou sont faux. ' : '')) + rep + (ok ? ' Le robot est prêt pour le programme (phases 5 à 7).' : ''), ok ? 'ok-msg' : 'hint');
+    }
+    function setMode(m) {
+      if (m === 'fil' && curStep()) { say('Termine d\'abord le montage : le câblage se fait quand toutes les pièces sont à leur place.', 'hint'); return; }
+      mode = m; msgEl.innerHTML = ''; hoverT = null;
+      app.querySelectorAll('[data-mode]').forEach(function (b) { b.className = 'btn small' + (b.getAttribute('data-mode') === m ? '' : ' ghost'); });
+      list.hidden = m === 'fil'; filEl.hidden = m !== 'fil';
+      document.getElementById('a3dH').textContent = m === 'fil' ? 'Câblage' : 'Instructions';
+      if (m === 'fil') { cam = JSON.parse(JSON.stringify(VIEWS.robot)); filPanel(); } else { nextW = null; steps(); }
+      redraw();
+    }
 
     /* ---- Rayon souris → monde ---- */
     function ray(e) {
@@ -329,7 +481,7 @@
         var done = slotFilled(s.id), now = s === cur;
         return '<li class="' + (done ? 'done' : (now ? 'cur' : '')) + '">' + (done ? '✓ ' : '') + RA.txt(s.t) + (now ? '<p class="small">' + RA.txt(s.d) + '</p>' : '') + '</li>';
       }).join('');
-      if (!cur) say('<strong>Châssis monté !</strong> Toutes les pièces sont à leur place. En vrai, vérifie maintenant chaque vis à la main : rien ne doit bouger, les roues doivent tourner librement. La suite (câblage, essais) se fait dans les phases 4 à 7.', 'ok-msg');
+      if (!cur) say('<strong>Châssis monté !</strong> Toutes les pièces sont à leur place. En vrai, vérifie maintenant chaque vis à la main : rien ne doit bouger, les roues doivent tourner librement. Passe au câblage : bouton « 2. Câblage » en haut de ce panneau.', 'ok-msg');
     }
 
     /* ---- Glisser-déposer ---- */
@@ -358,16 +510,29 @@
     cv.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       cv.setPointerCapture(e.pointerId);
-      var R = ray(e), k = pick(R);
+      var R = ray(e), k = mode === 'montage' ? pick(R) : null;
       drag = { x: e.clientX, y: e.clientY, k: null, moved: false, th: cam.th, ph: cam.ph };
+      if (mode === 'fil') { var t = termAt(e); if (t) { drag.wire = t; drag.end = tpos(t); } return; }
       if (k) {
         var deps = P[k].slot ? dependents(k) : [];
+        var fils = P[k].slot ? wiresOn(P[k].slot) : [];
+        if (fils.length) { say('Débranche d\'abord les ' + fils.length + ' fil(s) reliés à « ' + RA.esc(DEFS[P[k].kind].nom) + ' » (mode Câblage).', 'bad-msg'); drag.blocked = true; return; }
         if (deps.length) { say('Impossible de retirer « ' + RA.esc(DEFS[P[k].kind].nom) + ' » : « ' + RA.esc(DEFS[P[deps[0]].kind].nom) + ' » est fixé dessus. Retire d\'abord ce qui est au-dessus.', 'bad-msg'); drag.k = null; drag.blocked = true; return; }
         drag.k = k;
       }
     });
     cv.addEventListener('pointermove', function (e) {
       var R = ray(e);
+      if (mode === 'fil') {
+        var ht = termAt(e);
+        if (ht !== hoverT) { hoverT = ht; redraw(); }
+        tip.hidden = !ht; if (ht) { tip.textContent = lab(ht); tip.style.left = (e.offsetX + 14) + 'px'; tip.style.top = (e.offsetY + 10) + 'px'; }
+        if (drag && drag.wire) { // le fil suit le pointeur, à la hauteur de la borne de départ
+          var s0 = drag.end && tpos(drag.wire); if (s0 && Math.abs(R.d[1]) > 1e-4) { var tt = (s0[1] - R.o[1]) / R.d[1]; drag.end = [R.o[0] + R.d[0] * tt, s0[1], R.o[2] + R.d[2] * tt]; }
+          redraw(); return;
+        }
+        if (!drag) return;
+      }
       if (!drag) { var h = pick(R); if (h !== hover) { hover = h; redraw(); } tip.hidden = !h; if (h) { tip.textContent = DEFS[P[h].kind].nom; tip.style.left = (e.offsetX + 14) + 'px'; tip.style.top = (e.offsetY + 10) + 'px'; } return; }
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
@@ -388,6 +553,7 @@
     function release(e) {
       if (!drag) return;
       var d = drag; drag = null;
+      if (d.wire) { if (hoverT && hoverT !== d.wire) addWire(d.wire, hoverT); redraw(); return; }
       if (held) {
         var p = P[held], s = nearestSlot(held), nom = DEFS[p.kind].nom;
         if (s && s.yaws.indexOf(p.yaw) >= 0) {
@@ -423,15 +589,17 @@
     app.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function () { cam.d = Math.max(20, Math.min(160, cam.d * (b.getAttribute('data-z') === '1' ? 1.2 : 0.83))); save(); redraw(); }; });
     document.getElementById('a3dReset').onclick = function () {
       if (!window.confirm('Remettre toutes les pièces en vrac sur le bureau ?')) return;
-      st.parts = P = freshParts(); RA.log('Atelier 3D : toutes les pièces remises sur le bureau.'); RA.save();
-      msgEl.innerHTML = ''; steps(); redraw();
+      st.parts = P = freshParts(); st.wires = []; st.next = 1; st.jumpers = { ENA: true, ENB: true, V5: true };
+      RA.log('Atelier 3D : toutes les pièces remises sur le bureau, fils retirés.'); RA.save();
+      setMode('montage'); msgEl.innerHTML = '';
     };
+    app.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { setMode(b.getAttribute('data-mode')); }; });
     steps();
     redraw();
     // accès pour les tests automatiques : position à l'écran d'un point du monde
-    RA.atelier3dView = { parts: P, O: O, project: function (x, y, z) { camera(); var v = xf(VP, [x, y, z], 1), r = cv.getBoundingClientRect(); return [r.left + (v[0] + 1) / 2 * r.width, r.top + (1 - v[1]) / 2 * r.height]; } };
+    RA.atelier3dView = { parts: P, O: O, st: st, term: function (t) { var q = tpos(t); return q && RA.atelier3dView.project(q[0], q[1], q[2]); }, project: function (x, y, z) { camera(); var v = xf(VP, [x, y, z], 1), r = cv.getBoundingClientRect(); return [r.left + (v[0] + 1) / 2 * r.width, r.top + (1 - v[1]) / 2 * r.height]; } };
   }
 
   RA.atelier3d = open;
-  RA.atelier3dData = { DEFS: DEFS, SLOTS: SLOTS, START: START }; // pour les tests
+  RA.atelier3dData = { DEFS: DEFS, SLOTS: SLOTS, START: START, TPOS: TPOS }; // pour les tests
 })();

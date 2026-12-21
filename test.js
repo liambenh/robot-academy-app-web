@@ -129,3 +129,14 @@ assert.strictEqual(RA.bench.drive(b0, 'F', 1, 1).D.dir, -1, 'inverser les fils d
 assert.ok(!RA.bench.drive(b0, 'F', 0.1, 0.1).G.turn, 'PWM trop faible : la roue ne démarre pas');
 assert.ok(RA.bench.sensorOK(bench([])), 'capteur lu à travers le pont diviseur');
 console.log('OK : phase 7, sens des moteurs, PWM minimale, capteur.');
+
+/* ---------- Atelier 3D : chaque borne du schéma existe sur une pièce, chaque pièce a un emplacement ---------- */
+require('./atelier3d.js');
+var A3 = RA.atelier3dData;
+RA.WIRES.forEach(function (w) { [w.a, w.b].forEach(function (t) { assert.ok(A3.TPOS[t], 'borne 3D pour ' + t); }); });
+Object.keys(A3.TPOS).forEach(function (t) {
+  assert.ok(RA.TERMS[t], 'borne 3D connue de core.js : ' + t);
+  assert.ok(A3.SLOTS.some(function (s) { return s.id === A3.TPOS[t][0]; }), 'emplacement de la borne ' + t);
+});
+A3.START.forEach(function (s) { assert.ok(A3.SLOTS.some(function (x) { return x.kind === s[1]; }), 'emplacement pour ' + s[0]); });
+console.log('OK : atelier 3D, bornes et emplacements cohérents avec le schéma.');
