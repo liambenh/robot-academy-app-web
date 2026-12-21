@@ -643,6 +643,8 @@ var RA = (function () {
         '<span class="ph-s">' + lab + '</span></button></li>';
     });
     html += '</ol>';
+    html += '<section class="a3d-cta"><h2>Atelier 3D</h2><p>Un bureau en 3D avec toutes les pièces en vrac : prends-les, tourne-les, empile-les et monte le châssis en suivant les instructions. Mode libre, il ne compte pas pour la progression.</p>' +
+      '<button type="button" class="btn" data-atelier>Ouvrir l\'atelier 3D</button></section>';
     html += '<section class="parts"><h2>État des pièces</h2>';
     if (!S.owned) {
       html += '<p class="small">Le kit n\'est pas encore acheté : ce sera fait en phase 1.</p>';
@@ -876,6 +878,18 @@ var RA = (function () {
 
   /* ======================= GLOSSAIRE ET PANNEAUX ======================= */
 
+  /* Atelier 3D : chargé seulement quand on l'ouvre (atelier3d.js). */
+  function openAtelier() {
+    setView({ screen: 'atelier' });
+    if (RA.atelier3d) return RA.atelier3d(app);
+    app.innerHTML = '<p>Chargement de l\'atelier 3D…</p>';
+    var s = document.createElement('script');
+    s.src = 'atelier3d.js';
+    s.onload = function () { RA.atelier3d(app); };
+    s.onerror = function () { app.innerHTML = '<p class="banner">Le fichier atelier3d.js est introuvable.</p>'; };
+    document.head.appendChild(s);
+  }
+
   function glossaryView() {
     setView({ screen: 'glossaire' });
     var keys = Object.keys(GLOSSARY).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
@@ -917,6 +931,7 @@ var RA = (function () {
         var term = t.closest('.term'); if (term) { toggleTerm(term); return; }
         var ph = t.closest('[data-phase]'); if (ph && !ph.disabled) { openPhase(+ph.getAttribute('data-phase')); return; }
         if (t.closest('[data-home]')) { home(); return; }
+        if (t.closest('[data-atelier]')) { openAtelier(); return; }
         var rm = t.closest('[data-remount]'); if (rm) { remount(rm.getAttribute('data-remount')); home(); }
       }
     });
@@ -930,6 +945,7 @@ var RA = (function () {
     if (v.screen === 'phase' && unlocked(v.n)) openPhase(v.n, v.step);
     else if (v.screen === 'help' && unlocked(v.n)) openPhase(v.n);
     else if (v.screen === 'glossaire') glossaryView();
+    else if (v.screen === 'atelier') openAtelier();
     else home();
   }
 
