@@ -20,7 +20,8 @@
       { m: 'b', s: [0.3, 0.6, 0.4], p: [-3.4, 1.9, 0.6], c: '#c08a00' }] },
     roue: { nom: 'Roue', p: [
       { m: 'c', s: [6.6, 2.6, 6.6], p: [0, 3.3, 0], r: 'x', c: '#222222' },
-      { m: 'c', s: [3.4, 2.7, 3.4], p: [0, 3.3, 0], r: 'x', c: '#f2c200' }] },
+      { m: 'c', s: [3.4, 2.7, 3.4], p: [0, 3.3, 0], r: 'x', c: '#f2c200' },
+      { m: 'b', s: [2.74, 3.0, 0.45], p: [0, 3.3, 0], c: '#ffffff' }] },
     folle: { nom: 'Roue folle', p: [
       { m: 'b', s: [2.6, 0.3, 2.6], p: [0, 1.75, 0], c: '#9ca3af' },
       { m: 'c', s: [0.9, 0.8, 0.9], p: [0, 1.2, 0], c: '#6b7280' },
@@ -134,6 +135,26 @@
   }
   var BLOCS = ['puissance', 'logique', 'capteurs'];
 
+  /* À quoi sert chaque pièce : fiche affichée quand on clique dessus. */
+  var ROLE = {
+    support: 'Une simple cale. Le robot posé dessus a les roues en l\'air : on peut tout essayer sans qu\'il parte.',
+    chassis: 'La plaque qui porte tout. L\'encoche claire marque l\'avant.',
+    moteur: 'Moteur à courant continu avec un réducteur (engrenages) : il tourne moins vite mais plus fort. Le sens dépend du sens de la tension entre ses deux cosses ; la vitesse dépend de la tension moyenne.',
+    roue: 'Emboîtée sur l\'axe du moteur. Le trait blanc permet de voir dans quel sens elle tourne.',
+    folle: 'Bille libre : le troisième point d\'appui, elle suit le robot sans être motorisée.',
+    coupleur: '6 piles AA en série : 6 × 1,5 V ≈ 9 V. C\'est la seule source d\'énergie du robot (sauf l\'USB pendant la programmation).',
+    l298n: 'Le « muscle » : l\'ESP32 ne peut pas fournir le courant d\'un moteur, le L298N le fait. IN1/IN2 (IN3/IN4) choisissent le sens, ENA (ENB) la vitesse en PWM. Son régulateur fabrique aussi le 5 V à partir des 9 V.',
+    esp32: 'Le « cerveau » : il exécute robot.ino, reçoit les commandes Bluetooth, met ses broches à 3,3 V (HIGH) ou 0 V (LOW) et mesure le temps de l\'écho du capteur.',
+    hcsr04: 'Le « sonar » : un œil émet un ultrason, l\'autre écoute l\'écho. La durée de l\'écho donne la distance : 58 µs par centimètre (aller-retour).',
+    inter: 'Coupe le + des piles. Clique dessus en mode Essai pour l\'allumer ou l\'éteindre.',
+    r1k: 'Avec la 2 kΩ, elle forme le pont diviseur : les 5 V du signal ECHO deviennent environ 3,3 V, ce que l\'ESP32 supporte.',
+    r2k: 'Le bas du pont diviseur : tension sur D18 = 5 V × 2 kΩ ÷ (1 kΩ + 2 kΩ) ≈ 3,3 V.',
+    r220: 'Limite le courant dans la LED : (3,3 V − 1,9 V) ÷ 220 Ω ≈ 6 mA.',
+    led: 'S\'allume quand le courant passe de l\'anode (+, patte longue) vers la cathode (−). Montée à l\'envers, elle reste éteinte.',
+    buzzer: 'Buzzer « actif » : il contient son propre oscillateur, il suffit de lui donner une tension pour qu\'il bipe.'
+  };
+  var GPIO = { F: [1, 0, 1, 0], B: [0, 1, 0, 1], L: [0, 1, 1, 0], R: [1, 0, 0, 1], S: [0, 0, 0, 0] };
+
   /* ============================ MATHS 3D (matrices 4×4, colonnes) ============================ */
 
   function m4() { var m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; }
@@ -223,10 +244,10 @@
       '<div class="a3d-wrap"><div class="a3d-view"><canvas id="a3dCv" aria-label="Bureau en 3D avec les pièces du robot"></canvas><div class="a3d-tip" id="a3dTip" hidden></div>' +
       '<div class="a3d-cam"><button type="button" class="btn small ghost" data-v="iso">Vue 3/4</button><button type="button" class="btn small ghost" data-v="top">Dessus</button><button type="button" class="btn small ghost" data-v="front">Face</button><button type="button" class="btn small ghost" data-v="robot">Robot de près</button>' +
       '<button type="button" class="btn small ghost" data-z="-1">+</button><button type="button" class="btn small ghost" data-z="1">−</button><button type="button" class="btn small ghost" id="a3dReset">Tout remettre sur le bureau</button></div></div>' +
-      '<aside class="a3d-steps"><div class="a3d-mode"><button type="button" class="btn small" data-mode="montage">1. Montage</button><button type="button" class="btn small ghost" data-mode="fil">2. Câblage</button></div>' +
-      '<h2 id="a3dH">Instructions</h2><ol id="a3dList"></ol><div id="a3dFil" hidden></div><div id="a3dMsg" aria-live="polite"></div></aside></div></section>';
+      '<aside class="a3d-steps"><div class="a3d-mode"><button type="button" class="btn small" data-mode="montage">1. Montage</button><button type="button" class="btn small ghost" data-mode="fil">2. Câblage</button><button type="button" class="btn small ghost" data-mode="essai">3. Essai</button></div><div id="a3dInfo"></div>' +
+      '<h2 id="a3dH">Instructions</h2><ol id="a3dList"></ol><div id="a3dFil" hidden></div><div id="a3dEssai" hidden></div><div id="a3dMsg" aria-live="polite"></div></aside></div></section>';
 
-    var cv = document.getElementById('a3dCv'), tip = document.getElementById('a3dTip'), list = document.getElementById('a3dList'), msgEl = document.getElementById('a3dMsg'), filEl = document.getElementById('a3dFil');
+    var cv = document.getElementById('a3dCv'), tip = document.getElementById('a3dTip'), list = document.getElementById('a3dList'), msgEl = document.getElementById('a3dMsg'), filEl = document.getElementById('a3dFil'), essEl = document.getElementById('a3dEssai'), infoEl = document.getElementById('a3dInfo');
     var gl = cv.getContext('webgl', { antialias: true }) || cv.getContext('experimental-webgl');
     if (!gl) { cv.parentNode.innerHTML = '<p class="bad-msg">Ton navigateur ne propose pas WebGL : l\'atelier 3D ne peut pas s\'afficher. Les 9 phases restent utilisables.</p>'; return; }
 
@@ -270,7 +291,7 @@
 
     /* ---- Caméra ---- */
     var cam = st.cam || { th: 30, ph: 45, d: 100, t: [12, 0, 0] };
-    var VIEWS = { iso: { th: 30, ph: 45, d: 100, t: [12, 0, 0] }, top: { th: 0, ph: 85, d: 80, t: [0, 0, 0] }, front: { th: 0, ph: 12, d: 45, t: [O[0], 3, O[2]] }, robot: { th: 20, ph: 55, d: 34, t: [O[0], 3, O[2]] } };
+    var VIEWS = { iso: { th: 30, ph: 45, d: 100, t: [12, 0, 0] }, top: { th: 0, ph: 85, d: 80, t: [0, 0, 0] }, front: { th: 0, ph: 12, d: 45, t: [O[0], 3, O[2]] }, robot: { th: 20, ph: 55, d: 34, t: [O[0], 3, O[2]] }, essai: { th: 35, ph: 38, d: 52, t: [O[0], 3, O[2] + 9] } };
     var VP, IVP, W = 0, H = 0;
     function camera() {
       var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
@@ -316,6 +337,8 @@
       raf = 0;
       if (!cv.isConnected) return;
       camera();
+      var now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+      if (mode === 'essai') { spin.G += simR.wG * dt; spin.D += simR.wD * dt; redrawNext = true; }
       gl.viewport(0, 0, W, H); gl.clearColor(0.93, 0.91, 0.87, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aN);
       gl.uniform3fv(uL, norm([0.4, 1, 0.6]));
@@ -334,15 +357,32 @@
           fl = Math.max(0, 1 - (performance.now() - anim.t0) / 700);
           if (fl > 0) redrawNext = true; else anim = null;
         }
-        DEFS[p.kind].p.forEach(function (q) {
-          var c = rgba(q.c, 1);
+        if (mode === 'essai' && p.kind === 'roue' && p.slot) M = mul(M, mul(trans(0, 3.3, 0), mul(rotX(spin[p.slot === 'rG' ? 'G' : 'D'] * (p.yaw === 180 ? -1 : 1)), trans(0, -3.3, 0))));
+        DEFS[p.kind].p.forEach(function (q, qi) {
+          var c = rgba(q.c, 1), Mq = M;
+          if (mode === 'essai' && p.kind === 'inter' && qi === 1 && run.sw) Mq = mul(M, trans(-0.6, 0, 0)); // levier basculé : ON
+          if (mode === 'essai' && p.kind === 'led' && qi >= 2 && simR.led) c = [1, 0.35, 0.3, 1];
           if (fl) c = [c[0] + (0.2 - c[0]) * fl * 0.6, c[1] + (0.85 - c[1]) * fl * 0.6, c[2] + (0.35 - c[2]) * fl * 0.6, 1]; // éclair vert : bien posé
           if (k === hover && k !== held) c = [c[0] * 1.15 + 0.05, c[1] * 1.15 + 0.05, c[2] * 1.15 + 0.05, 1];
-          prim(M, q, lift > 1 ? [Math.min(1, c[0] * 1.1), Math.min(1, c[1] * 1.1), Math.min(1, c[2] * 1.1), 1] : c);
+          prim(Mq, q, lift > 1 ? [Math.min(1, c[0] * 1.1), Math.min(1, c[1] * 1.1), Math.min(1, c[2] * 1.1), 1] : c);
         });
       });
       // fils posés, fil en cours, bornes
       st.wires.forEach(function (w) { var a = tpos(w.a), b = tpos(w.b); if (a && b) wire(a, b, rgba(wireColor(w), 1)); });
+      if (mode === 'essai') {
+        if (simR.s) st.wires.forEach(function (w, i) { // points qui circulent là où il y a une tension
+          var v = Math.abs(VG(simR.s, w.a)), a = tpos(w.a), b = tpos(w.b);
+          if (v < 0.8 || !a || !b) return;
+          var pts = curve(a, b), col = v > 6.5 ? [1, 0.15, 0.1, 1] : (v > 4 ? [1, 0.6, 0.05, 1] : [1, 0.95, 0.2, 1]);
+          for (var j = 0; j < 3; j++) {
+            var t = ((now / 1400 + j / 3 + i * 0.13) % 1) * 12, n = Math.floor(t), f2 = t - n, A = pts[n], B = pts[Math.min(12, n + 1)];
+            prim(I, { m: 'b', M: mul(trans(A[0] + (B[0] - A[0]) * f2, A[1] + (B[1] - A[1]) * f2, A[2] + (B[2] - A[2]) * f2), scal(0.32, 0.32, 0.32)) }, col);
+          }
+        });
+        var hz = handZ();
+        prim(I, { m: 'b', M: mul(trans(O[0], 4.5, hz + 0.6), scal(7, 9, 1.2)) }, k_hand === 'hover' ? [0.95, 0.75, 0.6, 1] : [0.88, 0.67, 0.52, 1]);
+        prim(I, { m: 'b', M: mul(trans(O[0], 9.8, hz + 0.6), scal(1.4, 2, 1.2)) }, [0.88, 0.67, 0.52, 1]);
+      }
       if (drag && drag.wire) { var a0 = tpos(drag.wire), b0 = hoverT ? tpos(hoverT) : drag.end; if (a0 && b0) wire(a0, b0, [0.95, 0.75, 0.1, 1]); }
       if (mode === 'fil') Object.keys(TPOS).forEach(function (t) {
         var q = tpos(t); if (!q) return;
@@ -356,6 +396,16 @@
         prim(I, { m: 'b', M: mul(trans((f.lo[0] + f.hi[0]) / 2, top + 0.05, (f.lo[2] + f.hi[2]) / 2), scal(f.hi[0] - f.lo[0], 0.05, f.hi[2] - f.lo[2])) }, [0, 0, 0, 0.25]);
       }
       if (mode === 'fil' && nextW) { var na = tpos(nextW.a), nb = tpos(nextW.b); if (na && nb) wire(na, nb, [0.15, 0.6, 1, 0.35]); } // fil suivant, en fantôme
+      if (mode === 'essai') {
+        var led = partIn('led');
+        if (led && simR.led) { var lp = xf(partM(led), [0, 0.8, 0], 1); prim(I, { m: 'c', M: mul(trans(lp[0], lp[1], lp[2]), scal(1.6, 1.4, 1.6)) }, [1, 0.3, 0.2, 0.3]); }
+        if (simR.ping) { // l'ultrason part du capteur, rebondit sur la main et revient (ralenti pour être visible)
+          var z0 = sensorZ(), z1 = handZ(), ph = (now % 900) / 900, zz = ph < 0.5 ? z0 + (z1 - z0) * ph * 2 : z1 - (z1 - z0) * (ph - 0.5) * 2, sz = 1.5 + Math.abs(zz - z0) * 0.35;
+          prim(I, { m: 'b', M: mul(trans(O[0], 3.5, zz), scal(sz * 1.6, sz, 0.15)) }, ph < 0.5 ? [0.2, 0.6, 1, 0.35] : [0.2, 0.9, 0.5, 0.35]);
+        }
+        var bz = partIn('buzzer');
+        if (bz && performance.now() < run.buzzUntil && simR.buzzOK) { var bp = xf(partM(bz), [0, 0.6, -0.1], 1), r = 1.5 + ((now % 300) / 300) * 2.5; prim(I, { m: 'c', M: mul(trans(bp[0], bp[1], bp[2]), scal(r, 0.1, r)) }, [1, 1, 1, 0.4]); redrawNext = true; }
+      }
       var g = mode === 'montage' ? (near || curStep()) : null;
       if (g) {
         var kind = g.kind, gp = { kind: kind, x: O[0] + g.p[0], y: g.p[1], z: O[2] + g.p[2], yaw: g.yaws[0] };
@@ -387,13 +437,15 @@
       M[12] = (a[0] + b[0]) / 2; M[13] = (a[1] + b[1]) / 2; M[14] = (a[2] + b[2]) / 2;
       prim(M, { m: 'b', M: m4() }, col);
     }
-    function wire(a, b, col) { // courbe de Bézier : le fil monte, puis redescend sur la borne
-      var dd = sub(b, a), h = 1 + 0.25 * Math.sqrt(dot(dd, dd)), p1 = [a[0], a[1] + h, a[2]], p2 = [b[0], b[1] + h, b[2]], prev = a;
-      for (var i = 1; i <= 12; i++) {
-        var t = i / 12, u = 1 - t, q = [0, 1, 2].map(function (k) { return u * u * u * a[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * b[k]; });
-        seg(prev, q, col); prev = q;
+    function curve(a, b) { // courbe de Bézier : le fil monte, puis redescend sur la borne (13 points)
+      var dd = sub(b, a), h = 1 + 0.25 * Math.sqrt(dot(dd, dd)), p1 = [a[0], a[1] + h, a[2]], p2 = [b[0], b[1] + h, b[2]], pts = [];
+      for (var i = 0; i <= 12; i++) {
+        var t = i / 12, u = 1 - t;
+        pts.push([0, 1, 2].map(function (k) { return u * u * u * a[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * b[k]; }));
       }
+      return pts;
     }
+    function wire(a, b, col) { var pts = curve(a, b); for (var i = 1; i < pts.length; i++) seg(pts[i - 1], pts[i], col); }
     function termAt(e) { // borne la plus proche du pointeur à l'écran (rayon 10 px)
       var r = cv.getBoundingClientRect(), best = null, bd = 10;
       Object.keys(TPOS).forEach(function (t) {
@@ -448,13 +500,107 @@
       say((ok ? '<strong>Câblage complet et correct.</strong> ' : '<strong>Pas de fumée.</strong> ' + (errs.length ? errs.length + ' fil(s) manquent ou sont faux. ' : '')) + rep + (ok ? ' Le robot est prêt pour le programme (phases 5 à 7).' : ''), ok ? 'ok-msg' : 'hint');
     }
     function setMode(m) {
-      if (m === 'fil' && curStep()) { say('Termine d\'abord le montage : le câblage se fait quand toutes les pièces sont à leur place.', 'hint'); return; }
-      mode = m; msgEl.innerHTML = ''; hoverT = null;
+      if (m !== 'montage' && curStep()) { say('Termine d\'abord le montage : ' + (m === 'fil' ? 'le câblage' : 'l\'essai') + ' se fait quand toutes les pièces sont à leur place.', 'hint'); return; }
+      if (run.sw) { run.sw = false; RA.log('Atelier 3D : interrupteur coupé (changement de mode).'); }
+      mode = m; msgEl.innerHTML = ''; hoverT = null; run.cmd = 'S';
       app.querySelectorAll('[data-mode]').forEach(function (b) { b.className = 'btn small' + (b.getAttribute('data-mode') === m ? '' : ' ghost'); });
-      list.hidden = m === 'fil'; filEl.hidden = m !== 'fil';
-      document.getElementById('a3dH').textContent = m === 'fil' ? 'Câblage' : 'Instructions';
-      if (m === 'fil') { cam = JSON.parse(JSON.stringify(VIEWS.robot)); filPanel(); } else { nextW = null; steps(); }
+      list.hidden = m !== 'montage'; filEl.hidden = m !== 'fil'; essEl.hidden = m !== 'essai';
+      document.getElementById('a3dH').textContent = { montage: 'Instructions', fil: 'Câblage', essai: 'Essai : le robot fonctionne' }[m];
+      if (m !== 'montage') cam = JSON.parse(JSON.stringify(m === 'essai' ? VIEWS.essai : VIEWS.robot));
+      if (m === 'fil') filPanel(); else if (m === 'essai') { nextW = null; sim(); } else { nextW = null; steps(); }
       redraw();
+    }
+
+    /* ---- Essai : le robot (programmé avec robot.ino) fonctionne sur son support, roues en l'air ---- */
+    var simC = RA.freshCircuit(), run = { sw: false, cmd: 'S', led: false, buzzUntil: 0, hand: 22 }, simR = { wG: 0, wD: 0 }, spin = { G: 0, D: 0 }, lastT = performance.now(), k_hand = null;
+    function VG(s, t) { return s.v(t) - s.v('L:GND'); }
+    function sensorZ() { return O[2] + 5.4 + 0.7; }
+    function handZ() { return sensorZ() + run.hand; }
+    function simWorld() { simC.wires = st.wires; simC.jumpers = st.jumpers; simC.sw = run.sw; return { c: simC, faults: [], found: {}, broken: {} }; }
+    function sim() {
+      var Wd = simWorld(), P0 = RA.state().params, g = GPIO[run.cmd], en = run.cmd === 'S' ? 0 : P0.vitesse / 255;
+      var gp = { D26: g[0], D27: g[1], D14: g[2], D25: g[3], D32: en, D33: en, D4: run.led ? 1 : 0, D23: performance.now() < run.buzzUntil ? 1 : 0, D5: 0 };
+      var s = run.sw ? RA.solve(Wd, { gpio: gp, load: 'run' }) : null;
+      var sens = run.sw ? RA.solve(Wd, { gpio: { D5: 1 }, echo: true }) : null, u = RA.links(Wd);
+      var okS = !!(sens && sens.esp && sens.hc && u.find('H:TRIG') === u.find('E:D5') && sens.d18 >= 2.475);
+      function w(side) { var v = s && s.esp ? s.motor(side) : 0, a = Math.abs(v); return a > 1.8 ? (v > 0 ? 1 : -1) * (a - 1.8) * 2 : 0; }
+      simR = { s: s, sens: sens, okS: okS, dist: okS && run.hand <= 400 ? run.hand : -1, wG: w('G'), wD: w('D'), led: !!(s && s.led), ping: !!(sens && sens.esp && sens.hc && u.find('H:TRIG') === u.find('E:D5')),
+        buzzOK: !!(run.sw && RA.solve(Wd, { gpio: { D23: 1 } }).buzz) };
+      // le programme : avance coupée si obstacle sous le seuil
+      if (run.cmd === 'F' && simR.dist > 0 && simR.dist < P0.seuil) { run.cmd = 'S'; RA.log('Atelier 3D : obstacle à ' + simR.dist + ' cm, arrêt automatique.', 'ok'); run.note = '<p class="ok-msg">Arrêt automatique : ta main est arrivée à ' + simR.dist + ' cm, sous le seuil de ' + P0.seuil + ' cm. Le programme a coupé ENA et ENB.</p>'; return sim(); }
+      essaiPanel();
+    }
+    function toggleSw() {
+      run.sw = !run.sw;
+      if (run.sw) {
+        var d = RA.dangers(simWorld());
+        if (d.length) {
+          run.sw = false;
+          RA.log('Atelier 3D : SURCHAUFFE simulée — ' + d.map(function (x) { return x.cause; }).join(' ; ') + '.', 'danger');
+          sim(); return essaiPanel('<p class="bad-msg"><strong>SURCHAUFFE !</strong> ' + d.map(function (x) { return RA.esc(x.cause) + ' : ' + RA.txt(x.d); }).join('<br>') + '<br><em>En vrai, la pièce serait détruite. Ici, mode libre : rien n\'est compté. Corrige le câblage (mode 2).</em></p>');
+        }
+      }
+      RA.log('Atelier 3D : interrupteur sur ' + (run.sw ? 'ON' : 'OFF') + '.');
+      if (!run.sw) run.cmd = 'S';
+      sim();
+    }
+    function send(c) {
+      run.note = '';
+      if (!run.sw) return essaiPanel('<p class="hint">Allume d\'abord le robot : clique sur l\'interrupteur (sur le robot ou le bouton ci-dessous).</p>');
+      if (c === 'W') { run.led = !run.led; return sim(); }
+      if (c === 'H') { run.buzzUntil = performance.now() + 300; sim(); if (simR.buzzOK) RA.beep(2300, 300); setTimeout(sim, 320); redraw(); return; }
+      if (c === 'F' && simR.dist > 0 && simR.dist < RA.state().params.seuil) { run.cmd = 'S'; sim(); return essaiPanel('<p class="bad-msg">Commande F refusée : obstacle à ' + simR.dist + ' cm. Le robot répond « OBSTACLE » au téléphone.</p>'); }
+      run.cmd = c; sim();
+    }
+    function hl(v) { return v >= 2.3 ? 'HIGH' : 'LOW'; }
+    function sensTxt(a, b) { return a === b ? 'frein / arrêt' : (a ? 'en avant' : 'en arrière'); }
+    function wheel(w) { return w > 0 ? 'tourne en avant' : (w < 0 ? 'tourne en arrière' : 'ne tourne pas'); }
+    function explain() {
+      var s = simR.s, P0 = RA.state().params, L = [];
+      if (!run.sw) return '<p>Interrupteur sur <strong>OFF</strong> : aucune pile n\'alimente le circuit. Clique sur l\'interrupteur pour allumer le robot.</p>';
+      var F = RA.fmtV;
+      L.push('<strong>Alimentation</strong> : piles ' + F(s.Vbat) + ' → interrupteur → borne 12V du L298N (' + F(s.Vl298) + '). Son régulateur fabrique ' + F(s.reg) + ' pour le VIN de l\'ESP32 (' + F(VG(s, 'E:VIN')) + ') et le VCC du capteur.');
+      if (!s.esp) { L.push('<span class="badtxt">L\'ESP32 est éteinte</span> : elle a besoin d\'environ 5 V sur VIN. Vérifie les fils 5V → VIN et GND → GND (mode Câblage).'); return '<ol>' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'; }
+      L.push('<strong>ESP32 allumée</strong> : elle exécute robot.ino (VITESSE = ' + P0.vitesse + ', SEUIL_CM = ' + P0.seuil + ').');
+      if (run.cmd === 'S') L.push('<strong>Commande S</strong> : D32 → ENA et D33 → ENB à 0 % : le L298N ne laisse passer aucun courant, les moteurs sont arrêtés.');
+      else {
+        var i1 = VG(s, 'L:IN1'), i2 = VG(s, 'L:IN2'), i3 = VG(s, 'L:IN3'), i4 = VG(s, 'L:IN4'), pct = Math.round(P0.vitesse / 2.55);
+        L.push('<strong>Commande ' + run.cmd + '</strong> : l\'ESP32 met IN1 = ' + F(i1) + ' (' + hl(i1) + '), IN2 = ' + F(i2) + ' (' + hl(i2) + ') → moteur gauche ' + sensTxt(i1 >= 2.3, i2 >= 2.3) + ' ; IN3 = ' + F(i3) + ' (' + hl(i3) + '), IN4 = ' + F(i4) + ' (' + hl(i4) + ') → moteur droit ' + sensTxt(i3 >= 2.3, i4 >= 2.3) + '.');
+        L.push('<strong>Vitesse</strong> : ENA et ENB reçoivent une {{PWM}} à ' + pct + ' % (VITESSE ' + P0.vitesse + ' / 255) : la broche clignote très vite entre 0 et 3,3 V. Un multimètre lit la moyenne : ENA ≈ ' + F(VG(s, 'L:ENA')) + '.');
+        L.push('<strong>L298N</strong> : il relie chaque moteur aux piles dans le sens demandé. Tension aux bornes du moteur gauche : ' + F(s.motor('G')) + ', du droit : ' + F(s.motor('D')) + ' (environ 2 V se perdent dans le L298N).');
+        L.push('<strong>Résultat</strong> : roue gauche ' + wheel(simR.wG) + ', roue droite ' + wheel(simR.wD) + '. Sous ≈ 1,8 V, les frottements gagnent et la roue ne démarre pas.');
+      }
+      if (run.led) L.push('<strong>Lumière</strong> : D4 = ' + F(VG(s, 'E:D4')) + ' → 220 Ω → LED : ' + (s.led ? 'allumée' : '<span class="badtxt">éteinte</span> (LED à l\'envers ou fil manquant)') + '.');
+      var z = simR.sens;
+      if (simR.okS) L.push('<strong>Capteur</strong> : toutes les 60 ms, D5 envoie 10 µs sur TRIG. L\'ultrason rebondit sur ta main à ' + run.hand + ' cm : aller-retour = ' + run.hand + ' × 58 = ' + (run.hand * 58) + ' µs. Pendant ce temps ECHO vaut ' + F(VG(z, 'H:ECHO')) + ' ; le pont diviseur le ramène à ' + F(VG(z, 'E:D18')) + ' sur D18. L\'ESP32 calcule ' + (run.hand * 58) + ' ÷ 58 = <strong>' + run.hand + ' cm</strong>' + (run.hand < P0.seuil ? ', sous le seuil : l\'avance est interdite.' : ', au-dessus du seuil de ' + P0.seuil + ' cm : la voie est libre.'));
+      else L.push('<strong>Capteur</strong> : <span class="badtxt">pas de mesure</span> (capteur non alimenté, TRIG non relié à D5, ou signal trop faible sur D18 : ' + F(z ? VG(z, 'E:D18') : 0) + '). Le programme lit « hors de portée » et ne s\'arrêtera jamais devant un mur !');
+      return '<ol class="chain">' + L.map(function (x) { return '<li>' + RA.txt(x) + '</li>'; }).join('') + '</ol>';
+    }
+    function essaiPanel(note) {
+      if (mode !== 'essai') return;
+      essEl.innerHTML = '<p class="small">Le robot est sur son support, roues en l\'air, programmé avec robot.ino. Clique sur l\'interrupteur (sur le robot), envoie des commandes comme le ferait le téléphone, et <strong>glisse la main</strong> devant le capteur. Survole une borne pour lire sa tension.</p>' +
+        '<p><button type="button" class="btn ' + (run.sw ? 'danger' : '') + '" id="eSw">Interrupteur : ' + (run.sw ? 'ON → éteindre' : 'OFF → allumer') + '</button></p>' +
+        '<div class="pad">' + [['F', '▲ Avancer'], ['L', '◀ Gauche'], ['S', '■ Stop'], ['R', 'Droite ▶'], ['B', '▼ Reculer']].map(function (c) { return '<button type="button" class="btn small' + (run.cmd === c[0] && run.sw ? '' : ' ghost') + '" data-c="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+        '<p><button type="button" class="btn small ghost" data-c="W">Lumière (W)</button> <button type="button" class="btn small ghost" data-c="H">Klaxon (H)</button> · Main à <strong>' + run.hand + ' cm</strong> <button type="button" class="btn small ghost" data-hd="-2">−</button><button type="button" class="btn small ghost" data-hd="2">+</button></p>' +
+        (note || run.note || '') + '<h3>Ce qui se passe, étape par étape</h3>' + explain() +
+        '<p class="small">Les points qui circulent dans les fils montrent où il y a une tension : rouge ≈ 9 V, orange ≈ 5 V, jaune ≈ 3,3 V ou moins (signaux, PWM). Valeurs calculées par le modèle électrique de l\'appli, pas mesurées sur un vrai robot.</p>';
+      essEl.querySelector('#eSw').onclick = toggleSw;
+      essEl.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { send(b.getAttribute('data-c')); }; });
+      essEl.querySelectorAll('[data-hd]').forEach(function (b) { b.onclick = function () { run.hand = Math.max(3, Math.min(25, run.hand + (+b.getAttribute('data-hd')))); sim(); }; });
+    }
+    function info(k) { // fiche de la pièce cliquée
+      var p = P[k];
+      infoEl.innerHTML = '<div class="key"><strong>' + RA.esc(DEFS[p.kind].nom) + '</strong> — ' + RA.txt(ROLE[p.kind] || '') + ' <button type="button" class="link" id="infoX">fermer</button></div>';
+      infoEl.querySelector('#infoX').onclick = function () { infoEl.innerHTML = ''; };
+    }
+    function hitHand(R) { // le rayon touche-t-il la main ?
+      var lo = [O[0] - 3.5, 0, handZ()], hi = [O[0] + 3.5, 11, handZ() + 1.2], t0 = -1e9, t1 = 1e9;
+      for (var i = 0; i < 3; i++) {
+        if (Math.abs(R.d[i]) < 1e-9) { if (R.o[i] < lo[i] || R.o[i] > hi[i]) return false; continue; }
+        var a = (lo[i] - R.o[i]) / R.d[i], b = (hi[i] - R.o[i]) / R.d[i];
+        t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b));
+      }
+      return t0 <= t1 && t1 > 0;
     }
 
     /* ---- Rayon souris → monde ---- */
@@ -539,8 +685,9 @@
     cv.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       cv.setPointerCapture(e.pointerId);
-      var R = ray(e), k = mode === 'montage' ? pick(R) : null;
+      var R = ray(e), k = mode !== 'fil' ? pick(R) : null;
       drag = { x: e.clientX, y: e.clientY, k: null, moved: false, th: cam.th, ph: cam.ph };
+      if (mode === 'essai') { if (hitHand(R)) drag.hand = true; else drag.k = k; drag.noLift = true; return; }
       if (mode === 'fil') { var t = termAt(e); if (t) { drag.wire = t; drag.end = tpos(t); } return; }
       if (k) {
         var deps = P[k].slot ? dependents(k) : [];
@@ -562,10 +709,25 @@
         }
         if (!drag) return;
       }
+      if (mode === 'essai') {
+        if (drag && drag.hand) { // la main glisse vers le capteur ou s'en éloigne
+          if (Math.abs(R.d[1]) > 1e-4) { var th2 = (4.5 - R.o[1]) / R.d[1], zz = R.o[2] + R.d[2] * th2, nh = Math.max(3, Math.min(25, Math.round(zz - sensorZ()))); if (nh !== run.hand) { run.hand = nh; sim(); } }
+          return;
+        }
+        if (!drag) {
+          var et = termAt(e), hh = hitHand(R);
+          k_hand = hh ? 'hover' : null;
+          tip.hidden = !(et || hh);
+          if (et) tip.textContent = lab(et) + (simR.s ? ' : ' + RA.fmtV(VG(simR.s, et)) : ' : 0,00 V (hors tension)');
+          else if (hh) tip.textContent = 'Ta main : glisse-la vers le capteur';
+          tip.style.left = (e.offsetX + 14) + 'px'; tip.style.top = (e.offsetY + 10) + 'px';
+          return;
+        }
+      }
       if (!drag) { var h = pick(R); if (h !== hover) { hover = h; redraw(); } tip.hidden = !h; if (h) { tip.textContent = DEFS[P[h].kind].nom; tip.style.left = (e.offsetX + 14) + 'px'; tip.style.top = (e.offsetY + 10) + 'px'; } return; }
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
-      if (!drag.moved && drag.k) { // on soulève la pièce
+      if (!drag.moved && drag.k && !drag.noLift) { // on soulève la pièce
         held = drag.k;
         if (P[held].slot) { RA.log('Atelier 3D : « ' + DEFS[P[held].kind].nom + ' » démonté.'); P[held].slot = null; }
         tip.hidden = true;
@@ -588,6 +750,8 @@
       if (!drag) return;
       var d = drag; drag = null;
       if (d.wire) { if (hoverT && hoverT !== d.wire) addWire(d.wire, hoverT); redraw(); return; }
+      if (d.hand) { RA.log('Atelier 3D : main placée à ' + run.hand + ' cm du capteur.'); return; }
+      if (mode === 'essai' && !d.moved && d.k) { if (P[d.k].kind === 'inter') toggleSw(); else info(d.k); redraw(); return; }
       if (held) {
         var p = P[held], s = nearestSlot(held), nom = DEFS[p.kind].nom;
         if (s && s.yaws.indexOf(p.yaw) >= 0) {
@@ -604,8 +768,9 @@
           else msgEl.innerHTML = '';
         }
         held = null; near = null; nearBad = false; tip.hidden = true; steps(); RA.save();
-      } else if (!d.moved && d.k) { // simple tap : double tap = rotation
+      } else if (!d.moved && d.k) { // simple tap : fiche de la pièce ; double tap = rotation
         var now = Date.now();
+        info(d.k);
         if (lastTap.k === d.k && now - lastTap.t < 400) {
           if (P[d.k].slot) say('Démonte d\'abord la pièce (glisse-la hors de sa place) pour la tourner.', 'hint');
           else rotate(d.k);
