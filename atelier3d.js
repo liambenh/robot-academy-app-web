@@ -327,9 +327,16 @@
       prim(I, { m: 'b', M: mul(trans(O[0], 0.03, O[2] + 10), scal(3, 0.04, 1)) }, rgba('#e5e7eb', 1)); // repère « avant »
       // pièces
       Object.keys(P).forEach(function (k) {
-        var p = P[k], M = partM(p), lift = k === held ? 1.06 : 1;
+        var p = P[k], M = partM(p), lift = k === held ? 1.06 : 1, fl = 0;
+        if (anim && anim.k === k) { // la pièce glisse dans son emplacement
+          var f = Math.max(0, 1 - (performance.now() - anim.t0) / 260); f = f * f;
+          M = mul(trans(anim.off[0] * f, anim.off[1] * f, anim.off[2] * f), M);
+          fl = Math.max(0, 1 - (performance.now() - anim.t0) / 700);
+          if (fl > 0) redrawNext = true; else anim = null;
+        }
         DEFS[p.kind].p.forEach(function (q) {
           var c = rgba(q.c, 1);
+          if (fl) c = [c[0] + (0.2 - c[0]) * fl * 0.6, c[1] + (0.85 - c[1]) * fl * 0.6, c[2] + (0.35 - c[2]) * fl * 0.6, 1]; // éclair vert : bien posé
           if (k === hover && k !== held) c = [c[0] * 1.15 + 0.05, c[1] * 1.15 + 0.05, c[2] * 1.15 + 0.05, 1];
           prim(M, q, lift > 1 ? [Math.min(1, c[0] * 1.1), Math.min(1, c[1] * 1.1), Math.min(1, c[2] * 1.1), 1] : c);
         });
@@ -352,11 +359,13 @@
       var g = mode === 'montage' ? (near || curStep()) : null;
       if (g) {
         var kind = g.kind, gp = { kind: kind, x: O[0] + g.p[0], y: g.p[1], z: O[2] + g.p[2], yaw: g.yaws[0] };
-        var col = near ? [0.1, 0.75, 0.3, 0.45] : [0.1, 0.55, 0.95, 0.28];
+        var col = near ? (nearBad ? [1, 0.55, 0.1, 0.5] : [0.1, 0.75, 0.3, 0.45]) : [0.1, 0.55, 0.95, 0.28];
         DEFS[kind].p.forEach(function (q) { prim(partM(gp), q, col); });
       }
       gl.depthMask(true); gl.disable(gl.BLEND);
+      if (redrawNext) { redrawNext = false; redraw(); }
     }
+    var anim = null, redrawNext = false, nearBad = false;
     function redraw() { if (!raf) raf = requestAnimationFrame(draw); }
 
     /* ---- Câblage : bornes et fils ---- */
@@ -486,14 +495,34 @@
 
     /* ---- Glisser-déposer ---- */
     var drag = null, lastTap = { k: null, t: 0 };
-    function nearestSlot(k) {
-      var p = P[k], best = null, bd = 3.2;
-      SLOTS.forEach(function (s) {
-        if (s.kind !== p.kind || !slotOpen(s)) return;
-        var d = Math.hypot(p.x - (O[0] + s.p[0]), p.z - (O[2] + s.p[2]));
-        if (d < bd) { bd = d; best = s; }
-      });
+    var SNAP = 5; // rayon d'aimantation, en cm
+    function dist(p, s) { return Math.hypot(p.x - (O[0] + s.p[0]), p.z - (O[2] + s.p[2])); }
+    function nearestSlot(k) { // emplacement libre de la bonne sorte, assez proche pour s'aimanter
+      var p = P[k], best = null, bd = SNAP;
+      SLOTS.forEach(function (s) { if (s.kind === p.kind && slotOpen(s) && dist(p, s) < bd) { bd = dist(p, s); best = s; } });
       return best;
+    }
+    function slotName(sid) { var s = SLOTS.filter(function (x) { return x.id === sid; })[0]; return DEFS[s.kind].nom; }
+    /* Pourquoi la pièce ne se met pas là où on l'a lâchée ? Renvoie un message, ou null si elle est simplement posée sur le bureau. */
+    function whyNot(k) {
+      var p = P[k], nom = DEFS[p.kind].nom, mine = null, md = SNAP, other = null, od = 3.5;
+      SLOTS.forEach(function (s) {
+        var d = dist(p, s);
+        if (s.kind === p.kind) { if (d < md) { md = d; mine = s; } } else if (d < od) { od = d; other = s; }
+      });
+      if (mine && slotFilled(mine.id)) return 'Cette place est déjà prise par une autre pièce « ' + nom + ' ».';
+      if (mine && !mine.needs.every(slotFilled)) {
+        var miss = mine.needs.filter(function (n) { return !slotFilled(n); })[0];
+        return 'Trop tôt : pose d\'abord « ' + slotName(miss) + ' ». « ' + nom + ' » se fixe dessus.';
+      }
+      if (mine) return mine.bad || 'Mauvaise orientation : tourne la pièce (touche R pendant que tu la tiens, ou double-clic).';
+      var where = SLOTS.filter(function (s) { return s.kind === p.kind && slotOpen(s); })[0];
+      var later = SLOTS.filter(function (s) { return s.kind === p.kind && !slotFilled(s.id); })[0];
+      if (other) return 'Ce n\'est pas la bonne place : ici va « ' + DEFS[other.kind].nom + ' ».' + (later ? ' Pour « ' + nom + ' » : ' + later.t.replace(/\{\{([^}|]+)(?:\|([^}]+))?\}\}/g, function (m, a, b) { return b || a; }) +
+        (slotOpen(later) ? '' : ' Mais pose d\'abord « ' + slotName(later.needs.filter(function (n) { return !slotFilled(n); })[0]) + ' ».') : '');
+      var onMat = Math.abs(p.x - O[0]) < 15 && Math.abs(p.z - O[2]) < 11;
+      if (onMat) return where ? 'Pas d\'emplacement pour « ' + nom + ' » à cet endroit. Vise la silhouette ' + (where === curStep() ? 'bleue' : 'qui devient verte quand tu approches') + '.' : 'Plus aucune place libre pour « ' + nom + ' » : toutes ses places sont prises.';
+      return null;
     }
     function dependents(k) { // pièces posées qui reposent sur celle-ci
       var sid = P[k].slot;
@@ -544,7 +573,12 @@
       drag.moved = true;
       if (held) {
         var pt = onDesk(R);
-        if (pt) { var p = P[held]; p.x = pt[0]; p.z = pt[1]; p.y = stackTop(held, p.x, p.z) + 2.5; near = nearestSlot(held); }
+        if (pt) {
+          var p = P[held]; p.x = pt[0]; p.z = pt[1]; p.y = stackTop(held, p.x, p.z) + 2.5;
+          near = nearestSlot(held); nearBad = !!near && near.yaws.indexOf(p.yaw) < 0;
+          if (near && !nearBad) { p.x = O[0] + near.p[0]; p.z = O[2] + near.p[2]; p.y = near.p[1] + 1.2; } // aimant : la pièce se cale au-dessus de sa place
+          tip.hidden = !nearBad; if (nearBad) { tip.textContent = 'Tourne-la : touche R'; tip.style.left = (e.offsetX + 14) + 'px'; tip.style.top = (e.offsetY + 10) + 'px'; }
+        }
       } else if (!drag.blocked) {
         cam.th = drag.th - dx * 0.4; cam.ph = Math.max(5, Math.min(88, drag.ph + dy * 0.3));
       }
@@ -557,14 +591,19 @@
       if (held) {
         var p = P[held], s = nearestSlot(held), nom = DEFS[p.kind].nom;
         if (s && s.yaws.indexOf(p.yaw) >= 0) {
+          var from = [p.x, p.y, p.z];
           p.x = O[0] + s.p[0]; p.y = s.p[1]; p.z = O[2] + s.p[2]; p.slot = s.id;
+          anim = { k: held, t0: performance.now(), off: [from[0] - p.x, from[1] - p.y, from[2] - p.z] };
+          RA.beep(1400, 50);
           RA.log('Atelier 3D : « ' + nom + ' » fixé (' + s.id + ').', 'ok');
-          say('« ' + RA.esc(nom) + ' » est en place.', 'ok-msg');
+          say('✓ « ' + RA.esc(nom) + ' » est bien en place.', 'ok-msg');
         } else {
+          var why = whyNot(held);
           p.y = stackTop(held, p.x, p.z);
-          if (s) { RA.log('Atelier 3D : « ' + nom + ' » mal orienté, refusé.', 'warn'); say(RA.txt(s.bad || 'Mauvaise orientation : tourne la pièce (R ou double-clic).'), 'bad-msg'); }
+          if (why) { RA.beep(220, 160); RA.log('Atelier 3D : erreur de pose — ' + why, 'warn'); say('✗ ' + RA.txt(why), 'bad-msg'); }
+          else msgEl.innerHTML = '';
         }
-        held = null; near = null; steps(); RA.save();
+        held = null; near = null; nearBad = false; tip.hidden = true; steps(); RA.save();
       } else if (!d.moved && d.k) { // simple tap : double tap = rotation
         var now = Date.now();
         if (lastTap.k === d.k && now - lastTap.t < 400) {
@@ -581,7 +620,7 @@
     cv.addEventListener('wheel', function (e) { e.preventDefault(); cam.d = Math.max(20, Math.min(160, cam.d * (e.deltaY > 0 ? 1.1 : 0.9))); save(); redraw(); }, { passive: false });
     function onKey(e) {
       if (!cv.isConnected) { window.removeEventListener('keydown', onKey); window.removeEventListener('resize', redraw); return; }
-      if ((e.key === 'r' || e.key === 'R') && held) { e.preventDefault(); rotate(held); near = nearestSlot(held); }
+      if ((e.key === 'r' || e.key === 'R') && held) { e.preventDefault(); rotate(held); near = nearestSlot(held); nearBad = !!near && near.yaws.indexOf(P[held].yaw) < 0; tip.hidden = !nearBad; redraw(); }
     }
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', redraw);
